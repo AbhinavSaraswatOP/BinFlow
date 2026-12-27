@@ -1,0 +1,7 @@
+Flask>=3.0,<4
+ortools>=9.10,<10
+osmnx>=2.0,<3
+networkx>=3.3,<4
+shapely>=2,<3
+waitress>=3,<4
+psycopg[binary]>=3.2,<4
