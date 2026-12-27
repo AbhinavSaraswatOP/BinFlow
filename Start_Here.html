@@ -1,0 +1,431 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BinFlow setup and demonstration</title>
+<style>@font-face{font-family:Inter;src:url(dist/inter.woff2);font-weight:100 900}body{margin:0;background:#f4f7fc;color:#1a2a45;font:16px/1.63 Inter,Arial,sans-serif}main{max-width:900px;margin:26px auto;background:white;border:1px solid #dfe7f1;border-radius:20px;padding:clamp(16px,4vw,48px)}nav{display:flex;justify-content:space-between;align-items:center}nav a{background:#225fe8;padding:11px 16px;border-radius:9px;color:white;text-decoration:none;font-weight:600}h1,h2{letter-spacing:-.04em;line-height:1.25}h2{margin-top:36px;border-top:1px solid #e1e8f2;padding-top:24px;color:#154ebd}li{margin:.6em 0}a{color:#1455c7}img{max-width:100%}code{background:#eff4fa;font-size:14px;color:#1455a0;overflow-wrap:anywhere}pre{padding:16px;background:#eff4fa;overflow:auto}table{border-collapse:collapse}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #dfe7f1}th{background:#f0f5fc}@media print{main{border:none;margin:0;padding:0}nav{display:none}h2{break-after:avoid}li,img,tr{break-inside:avoid}}</style></head><body><main><nav><img src="dist/logo.svg" width="48" alt="BinFlow"><a href="http://127.0.0.1:5050/">Open running dashboard</a></nav>
+<h1 id="binflow-v31--smart-waste-collection-and-dynamic-routing">BinFlow
+V3.1 | Smart waste collection and dynamic routing</h1>
+<p>BMS Institute of Technology and Management · Environmental Science
+BCSP508 · Batch B11</p>
+<p>Pranati Allurkar, Piyush Kumar, Abhinav Saraswat and Alija
+Gupta<br />
+Guide Dr. Mohan B A</p>
+<h2 id="start-here">Start here</h2>
+<ol type="1">
+<li>Extract the entire ZIP to a writable folder, such as
+<code>C:\BinFlow</code>. Keep the subfolders together.</li>
+<li>Install <strong>64-bit Python 3.12</strong> with the Python launcher
+on Windows. Python 3.11 is also supported by the launcher. Double-click
+<strong>Start_BinFlow.bat</strong>. The first run installs packages from
+the internet into a local virtual environment. The dashboard, map, fonts
+and road extract are bundled.</li>
+<li>Wait for the terminal to show that BinFlow is running. If the
+browser does not open, visit <a href="http://127.0.0.1:5050/">the local
+dashboard</a>. Keep the terminal open. Press Ctrl+C there to stop. Run
+only one launcher at a time.</li>
+<li>Click <strong>System status</strong> to see the active Python
+packages, database, hardware input, graph size and solver. Select a pair
+of stops to compare each direction, or export the 16 × 16 distance
+matrix. <strong>Hardware lab</strong> works without an ESP32.</li>
+</ol>
+<p>Use <strong>Start_ESP32.bat</strong> for a physical board or
+<strong>Start_PostGIS.bat</strong> for an existing spatial database. All
+launchers serve the same compiled React application through Flask.
+Opening <code>dist/index.html</code> on its own cannot start the Python
+services.</p>
+<p>For macOS or Linux, open a terminal in the extracted folder and
+run</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">.</span> .venv/bin/activate</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> app.py <span class="at">--open</span></span></code></pre></div>
+<h2 id="where-the-report-and-ppt-are-implemented">Where the report and
+PPT are implemented</h2>
+<p>Report sections 9, 10 and 14 correspond to slides 8–14 of the Review
+1 presentation.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Working implementation</th>
+<th>How to demonstrate it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Arduino C++ and ESP32</td>
+<td><code>firmware/SmartBin/SmartBin.ino</code> samples both sensors,
+filters distances, calculates provisional fill and queues JSON over
+Wi-Fi.</td>
+<td>Open in Arduino IDE. On a connected board use Serial Monitor
+commands D and T.</td>
+</tr>
+<tr class="even">
+<td>HC-SR04 and VL53L0X</td>
+<td>The sketch reads ultrasonic and ToF distances. The lab models each
+sensing path and faults separately.</td>
+<td>Compare Cardboard with Stick and Sensor fault.</td>
+</tr>
+<tr class="odd">
+<td>Optional HX711 and load cell</td>
+<td>Firmware switch <code>USE_SCALE</code> and lab weight control.</td>
+<td>In the lab, enable the scale and vary weight while holding distance
+constant.</td>
+</tr>
+<tr class="even">
+<td>Flask REST API</td>
+<td><code>app.py</code> validates readings, flags inconsistencies and
+saves a route on each change.</td>
+<td>Send a lab reading, verify it in Bins, then inspect <a
+href="http://127.0.0.1:5050/api/state">the saved state</a>.</td>
+</tr>
+<tr class="odd">
+<td>SQLite or PostgreSQL with PostGIS</td>
+<td><code>storage.py</code> uses the selected database for sites,
+readings, truck settings, trips and packet IDs.</td>
+<td>System status identifies the active engine. PostGIS also stores
+spatial points and lines.</td>
+</tr>
+<tr class="even">
+<td>OpenStreetMap, OSMnx and NetworkX</td>
+<td><code>build_network.py</code> reads <code>roads.osm</code> on
+startup and calculates directed Dijkstra distances.</td>
+<td>Compare two stops in System status. One-way roads can make the
+return distance different.</td>
+</tr>
+<tr class="odd">
+<td>Google OR-Tools</td>
+<td><code>routes()</code> in <code>app.py</code> builds a
+capacity-constrained routing model.</td>
+<td>Reduce truck capacity and check the load on each trip.</td>
+</tr>
+<tr class="even">
+<td>React.js and Leaflet</td>
+<td><code>src/main.jsx</code>, <code>src/Map.jsx</code> and
+<code>src/Lab.jsx</code> use results from Flask.</td>
+<td>Choose Both on the map and compare distance, time, fuel, CO₂ and
+percentage savings.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hardware-simulation">Hardware simulation</h2>
+<p><strong>Selecting a dustbin.</strong> The Hardware lab opens with
+B01’s saved reading. Choose another bin in the dropdown or select
+<strong>Bins → bin ID → Test sensors</strong>. The diagram and controls
+now load the selected record. For a fresh database B02 shows 43%, B03
+shows 92% and B05 shows 46%. B13 has a failed sensor, so its diagram
+shows a dash. Its slider is a test reference only.</p>
+<p><strong>Testing a change.</strong> Select Cardboard to preview 83%.
+Use <strong>Send reading</strong> to save it, or <strong>Restore saved
+reading</strong> to discard it. Selecting another bin discards unsent
+changes and stops Auto send. Offline packets that were already queued
+retain their original bin IDs. Reconnect before refreshing or closing
+the page. For a saved simulation such as Stick, the diagram shows the
+known test level and the saved fill label shows the sensor estimate.
+These may differ when an object blocks a sensor.</p>
+<ol type="1">
+<li>Open <strong>Hardware lab → Run self-test</strong>. Expand any of
+the 12 cases to see the expected decision, then export the CSV. These
+tests exercise the browser logic with a 70% reference threshold without
+changing your current data.</li>
+<li>Select <strong>B01 → Open lid → Send reading</strong>. The two
+distance readings pause. The bin cannot trigger ordinary collection
+until the lid closes and a good reading arrives, or a worker verifies
+the fill.</li>
+<li>Select <strong>Delayed packet → Send reading</strong>. The lab
+simulates an 83% reading delayed by 90 seconds. <strong>Inspect
+bin</strong> shows its age and a chart of recent readings. Select
+<strong>Cardboard → Send reading</strong> for a fresh reading. With the
+initial threshold and trusted history, B01 returns to the plan.</li>
+<li>Repeat the open-lid test on <strong>B05 General Hospital</strong>.
+The site remains mandatory. Check <strong>Bins</strong> to see why each
+stop is scheduled or skipped.</li>
+<li>Scroll below the comparison table in <strong>Overview</strong>. The
+first change measures the effect of choosing fewer bins in the original
+ID order. The second measures the effect of changing the order and trip
+assignments for exactly those same bins. Both numbers depend on the
+scenario.</li>
+</ol>
+<h3 id="live-hardware-diagnostics">Live hardware diagnostics</h3>
+<p>The local Flask dashboard shows the most recent ESP32 packet arrival,
+Wi-Fi signal in dBm, sample delay and the number of other packets
+waiting at transmission. Open the Serial Monitor at 115200 baud. Send
+<strong>D</strong> to print connection, queue, ToF and lid status. Send
+<strong>T</strong> to request a fresh measurement before the next
+scheduled sample.</p>
+<p>The firmware reports the elapsed time between taking a measurement
+and transmitting it. The server uses that delay to estimate when the
+sample was taken. After 60 seconds without a fresh physical reading,
+Flask flags B01 on the next dashboard poll. This limit allows four
+normal 15-second sampling intervals. A reading captured before the
+current worker verification or emptying event is retained in history
+without undoing that intervention. Fixed demo snapshots do not expire
+automatically. Use <strong>Delayed packet</strong> or buffer a lab
+reading offline for at least 60 seconds to demonstrate expiry.</p>
+<h3 id="optional-magnetic-lid-switch">Optional magnetic lid switch</h3>
+<p>The default sketch keeps the lid input disabled. The existing build
+needs no new component. For the optional sensor, use a passive normally
+open reed contact that closes when the magnet on the lid approaches.
+With power disconnected, connect one end to GPIO27 and the other to GND.
+Set <strong>USE_LID_SWITCH</strong> to <strong>1</strong> in the sketch
+and upload it. The internal pull-up sets an open contact HIGH. Closed
+lid should read LOW. Do not apply an external voltage to the switch.</p>
+<p>Check both positions with <strong>D</strong> before a collection
+trial. If the lid opens while the controller collects samples, the
+controller discards that batch and reports the lid state. A broken wire
+can also show as open. Fit the magnet so the contact closes with the lid
+fully seated. See <a
+href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html">Espressif's
+classic ESP32 GPIO reference</a>.</p>
+<h2 id="five-minute-demonstration">Five-minute demonstration</h2>
+<ol type="1">
+<li>Open <strong>Overview</strong>. The initial plan schedules 7 of 15
+bins. Use <strong>Both</strong> on the map to compare the dashed fixed
+route with the blue optimized one. Open <strong>Simulate trip</strong>
+to animate the drive. This preview leaves fill readings unchanged.</li>
+<li>Open <strong>Hardware lab</strong> with B01 selected. Choose
+<strong>Cardboard</strong>, then <strong>Send reading</strong>. Both
+sensors report 17 cm and 83% fill in a 100 cm bin. The low weight does
+not veto a high fill estimate.</li>
+<li>Choose <strong>Stick</strong>. The ultrasonic path sees the stick at
+4 cm, while the infrared sensor measures 65 cm. Select <strong>Wi-Fi
+on</strong> to take the simulator offline, then <strong>Queue
+reading</strong>. The dashboard retains the previous reading. Reconnect
+by pressing <strong>Offline</strong>. The buffered packet is delivered
+and flagged.</li>
+<li>Choose <strong>Inspect bin</strong>. Review the raw samples, record
+a worker observation of 35%, and select <strong>Verify fill</strong>.
+The ordinary stop stays off the route. Change the selected bin to B05
+General Hospital and send <strong>Sensor fault</strong>. It remains
+mandatory even when the sensor fails.</li>
+<li>Open <strong>Route planner</strong>. Move the threshold and change
+the truck to 200 L. Each trip shows its own load. Click a trip to
+isolate it, or click again to restore all trips. Export the stop list
+and comparison CSVs. <strong>Bins</strong> offers a history CSV.</li>
+<li>Return to <strong>Hardware lab</strong> for mean fill error,
+agreement, false positives, missed high fills and packet delivery. Each
+figure reflects the cases you actually sent. <strong>Route
+settings</strong> has a reset option for a fresh demo.</li>
+</ol>
+<h2 id="reading-and-routing-rules">Reading and routing rules</h2>
+<p>The dashboard starts with simulated locations and readings, including
+two inspection cases. The depot is a model collection and unloading
+point. None of the markers assert the presence of a municipal dustbin.
+B01 can receive device readings. <strong>Simulate readings</strong>
+leaves B01 and unresolved alerts alone.</p>
+<ul>
+<li>Each sensor supplies five distances in cm. At least three must be
+valid between 2 cm and the calibrated empty distance. The median rejects
+outliers. Fill equals 100 × (empty distance − median distance) / usable
+height, limited to 0–100%.</li>
+<li>With valid estimates, use their rounded mean. Differences over 15
+percentage points, a jump of more than 30 points from the last trusted
+value, or an estimate at or above 96% require inspection. These are
+adjustable engineering assumptions in the source, pending field
+calibration. Missing or invalid data trigger a sensor error. A worker
+check establishes a new trusted reference.</li>
+<li>At exactly 70%, a verified ordinary bin qualifies under the initial
+threshold. Hospital, school and market stops always qualify. A fault at
+a mandatory stop reserves 120 L. Other loads use the ceiling of fill ×
+120 L / 100. Lowering the capacity splits the plan into multiple
+depot-to-depot trips. The minimum capacity covers one full bin.</li>
+<li>The fixed plan visits all bins in ID order, with unloading when
+necessary. A greedy route starts with the nearest eligible stop that
+fits in the truck and repeats until another trip is needed. OR-Tools
+improves this starting solution with Guided Local Search. The search has
+a 260 ms time budget and can produce different feasible plans. It does
+not prove global optimality.</li>
+<li>Time in minutes = 60 × distance / speed + number of stops × service
+minutes. Diesel in litres = distance / mileage. Estimated emissions =
+diesel × 2.68 kg CO₂/L. Savings use the fixed plan as denominator.
+Example assumptions are 22 km/h, 5 km/L, 4 minutes per stop and 1,000 L
+capacity. Estimates omit live traffic, idling, unloading time, turn
+restrictions and unexpected closures.</li>
+<li>In a tested reset scenario the fixed and optimized distances are
+31.159 km and 11.878 km. The model estimates around 10.33 kg less CO₂.
+This example includes a smaller set of stops and an improved order. The
+reduction is specific to this chosen baseline and simulated demand. It
+is not a field result.</li>
+</ul>
+<h2 id="software-and-data">Software and data</h2>
+<p>Flask serves the ready-built React app in <code>dist/</code>. Leaflet
+draws the local basemap and road paths. Each startup reads a
+prefiltered, drivable OpenStreetMap extract covering part of Yelahanka.
+OSMnx loads it, then NetworkX finds the largest strongly connected
+component. The 15 model bins and depot are snapped to connected road
+points. Dijkstra computes the 240 non-diagonal distances. Full road
+lengths determine the costs, with slightly simplified paths for the
+screen and PostGIS.</p>
+<p><strong>Storage.</strong> SQLite creates <code>binflow.sqlite</code>
+in the project folder. The tables are <code>bf_bins</code>,
+<code>bf_vehicle</code>, <code>bf_readings</code>,
+<code>bf_trips</code>, <code>bf_packets</code> and
+<code>bf_state</code>. Reading and trip history persist across restarts.
+The dashboard shows up to 500 recent readings. A reset clears saved
+readings, routes and packet records in the active database. Refreshing
+the page clears unsent simulated packets. The physical controller
+buffers up to 60 packets in RAM while powered.</p>
+<p><strong>Development.</strong> The project runs without Node.js. To
+edit the frontend, install Node.js and run <code>npm install</code>,
+<code>npm run build</code> and <code>npm test</code> from the extracted
+folder. Run <code>python -m unittest -v</code> in the activated Python
+environment for backend checks. These tests use temporary SQLite files
+by default. The optional <code>BINFLOW_TEST_DATABASE_URL</code> selects
+a dedicated PostGIS test database for the integration test, which
+creates and removes its own temporary schema.</p>
+<p>Road database and basemap © <a
+href="https://www.openstreetmap.org/copyright">OpenStreetMap
+contributors</a>. Road extract and derived routing database provided
+under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL
+1.0</a>. Third-party browser package notices are in
+<code>dist/THIRD_PARTY.txt</code>.</p>
+<h2 id="optional-postgresql-and-postgis-setup">Optional PostgreSQL and
+PostGIS setup</h2>
+<ol type="1">
+<li>Use a dedicated PostgreSQL database, for example
+<code>binflow</code>, on a server with the PostGIS extension installed.
+In that database run <code>enable_postgis.sql</code> as an
+administrator. Give the application user permission to create and use
+tables in its schema.</li>
+<li>Stop the SQLite server. Launch <strong>Start_PostGIS.bat</strong>
+and enter the host, port, database, user and password. The password is
+hidden. You can also set <code>BINFLOW_DATABASE_URL</code> in the server
+environment before starting Flask. That variable takes precedence if
+set. Keep passwords out of the project files.</li>
+<li>Open <strong>System status</strong>. Confirm the database name,
+PostGIS version and count of valid route lines. The deployment stores
+WGS84 site points and trip lines with SRID 4326. Use
+<code>inspect_postgis.sql</code> in the same database to inspect them.
+Line lengths may differ slightly from the routing costs because display
+geometry is simplified.</li>
+<li>For PostGIS plus a physical bin, run
+<code>Start_PostGIS.bat --lan</code> in Command Prompt. On Linux or
+macOS, run <code>python app.py --postgis --lan --open</code>. Omit
+<code>--lan</code> when using the simulator alone.</li>
+</ol>
+<p>Each engine keeps a separate history and starts with the same sample
+data in an empty database. The launchers do not migrate data between
+engines. To return to SQLite, stop the server, clear any database URL
+you set and start <strong>Start_BinFlow.bat</strong>.</p>
+<h2 id="physical-esp32-setup">Physical ESP32 setup</h2>
+<p>The supplied sketch targets a classic ESP32 DevKit with Arduino.
+Board labels vary. Check the pinout and power requirements of your
+particular modules before connecting them. Disconnect power while wiring
+and use a common ground. Use the USB-powered board and suitable,
+regulated module supplies. The HC-SR04 Echo output requires level
+conversion. <strong>Never connect 5 V Echo directly to ESP32
+GPIO.</strong></p>
+<p><img src="wiring.svg" alt="ESP32 GPIO connections" /></p>
+<table>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Connection</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HC-SR04</td>
+<td>5 V supply, common ground, TRIG to GPIO18</td>
+</tr>
+<tr class="even">
+<td>HC-SR04 Echo</td>
+<td>Echo through 2.2 kΩ to GPIO19, with 3.3 kΩ from GPIO19 to GND.
+Nominal 5 V becomes 3 V.</td>
+</tr>
+<tr class="odd">
+<td>VL53L0X breakout</td>
+<td>Use a 3.3 V compatible breakout with 3.3 V I²C logic. SDA to GPIO21,
+SCL to GPIO22, GND to ground.</td>
+</tr>
+<tr class="even">
+<td>Optional lid contact</td>
+<td>Normally open reed contact between GPIO27 and ground. The lid magnet
+closes the contact.</td>
+</tr>
+<tr class="odd">
+<td>Optional HX711 module</td>
+<td>Use a 3.3 V compatible module, DOUT to GPIO32 and SCK to GPIO33.
+Connect the load cell per its own E+, E−, A+, A− labels.</td>
+</tr>
+</tbody>
+</table>
+<p>References for voltage compatibility include <a
+href="https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts">Adafruit’s
+HC-SR04 guide</a> and <a
+href="https://docs.espressif.com/projects/esp-faq/en/latest/hardware-related/hardware-design.html">Espressif’s
+hardware FAQ</a>.</p>
+<p>Mount the sensors at separate positions facing downward under the
+lid. Keep the ESP32 outside the waste zone and protected from splashes.
+Test in a dry, clean container with paper or sealed weights. Set HEIGHT,
+EMPTY_US and EMPTY_TOF in cm from actual measurements. For a load cell,
+install a stable platform, calibrate its signed counts per kilogram with
+a known mass and set USE_SCALE to 1. Power up with the platform empty
+for tare.</p>
+<ol type="1">
+<li>Use a trusted private Wi-Fi network with the laptop and ESP32 on the
+same LAN. Start the server with <code>Start_ESP32.bat</code> or
+<code>python app.py --lan --open</code>. The dashboard remains local.
+Only the sensor POST endpoint is exposed on the LAN.</li>
+<li>In <code>firmware/SmartBin/SmartBin.ino</code>, set SSID, PASS, the
+server URL with the laptop's LAN IPv4 address and port 5050, and KEY
+using the device key printed locally. The key changes on restart unless
+you set the BINFLOW_KEY environment variable. Keep credentials out of
+submitted copies. HTTP is intended for a private demo network only.</li>
+<li>Open the sketch in Arduino IDE. In Boards Manager install
+<strong>esp32 by Espressif Systems</strong> and select <strong>ESP32 Dev
+Module</strong>. The tested core was 2.0.17. Install ArduinoJson 7.3.1
+and VL53L0X by Pololu 1.3.1 through Library Manager. Add HX711 by bogde
+0.7.5 if using the scale. Choose the USB port, verify and upload. Open
+Serial Monitor at 115200 baud.</li>
+<li>The device sends B01 every 15 seconds. Inspect the source column in
+<strong>Bins</strong>. Verify that B01 says ESP32. The server timestamps
+arrivals, retains device uptime and ignores repeated packet IDs. The
+firmware's status is provisional. Flask computes the final decision from
+raw distances and trusted history. Avoid injecting lab samples into B01
+during a physical trial.</li>
+<li>If disconnected, the sketch retries queued packets in order. It
+stops sampling when the RAM queue fills. Power loss clears RAM.
+Authentication failures require checking the device key, IP address and
+connection.</li>
+</ol>
+<h2 id="api-smoke-test">API smoke test</h2>
+<p>The server accepts JSON arrays of centimetres. Run
+<code>python demo_device.py</code> from the project directory with the
+LAN server active. Enter the device key at the hidden prompt. This
+intentionally records a sample on B01 and retries the packet once. The
+dashboard should show a single new 83% reading labelled <strong>API
+test</strong>. This distinguishes the test script from a connected
+ESP32. Verify saves from the Bins screen. Run this before connecting the
+physical board.</p>
+<h2 id="verification-notes">Verification notes</h2>
+<p>The software checks covered nine Python tests with SQLite and an
+additional integration run against PostgreSQL 17 with PostGIS 3.5. They
+checked the road paths, selection, capacity, sensor handling,
+persistence and packet retries. The compiled React dashboard was
+exercised in a simulated browser DOM connected to Flask, including a
+fault, recovery and threshold change. The 12 simulated sensor checks
+passed. The device API also accepted one simulated packet, acknowledged
+its retry and retained a single reading after restart.</p>
+<p>Arduino CLI compiled the same sketch for the classic ESP32 Dev Module
+with both optional features disabled, then with the HX711 and lid input
+enabled together. The lab models sensor behavior and buffering. It does
+not execute ESP32 instructions. Check the physical enclosure, power
+supply, sensor calibration, optional scale, serial output and wireless
+connection on the assembled bin before reporting hardware results. The
+Windows launchers were prepared on Linux and need a Windows run.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>Terminal closes or setup fails</strong> — check that 64-bit
+Python is installed, the folder is writable and the first run can reach
+the Python package index. In Command Prompt, open the extracted folder
+and run <code>Start_BinFlow.bat</code> to see the error.</li>
+<li><strong>Port 5050 is busy</strong> — stop the previous BinFlow
+terminal first. Keep a single instance running.</li>
+<li><strong>No ESP32 packet</strong> — confirm you used the LAN
+launcher. Check the laptop’s Wi-Fi IPv4 address, the device key and the
+module’s serial output. An HTTP 401 means the key was rejected. HTTP 201
+indicates a new packet and HTTP 200 acknowledges a retry.</li>
+<li><strong>PostGIS startup fails</strong> — confirm the database exists
+and run <code>enable_postgis.sql</code> there. Verify the account’s
+schema permissions.</li>
+</ul>
+</main></body></html>
