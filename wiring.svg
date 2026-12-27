@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 756" width="960" height="756" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" fill="#142747">
+<rect width="960" height="756" fill="#f2f6fb" rx="22"/>
+<text x="35" y="47" font-size="25" font-weight="700">Smart bin sensor connections</text>
+<text x="35" y="78">Classic ESP32 DevKit  •  Connect every module to common ground.</text>
+<rect x="33" y="108" width="244" height="462" rx="18" fill="#1c3755"/>
+<g fill="white">
+<text x="57" y="147" font-size="24" font-weight="bold">ESP32</text>
+<text x="57" y="179">GPIO 18</text><text x="57" y="217">GPIO 19</text>
+<text x="57" y="373">GPIO 21</text><text x="57" y="411">GPIO 22</text>
+<text x="57" y="504">GPIO 32</text><text x="57" y="542">GPIO 33</text>
+<g text-anchor="end" fill="#cde0f5"><text x="254" y="179">OUT</text><text x="254" y="217">IN</text><text x="254" y="373">SDA</text><text x="254" y="411">SCL</text><text x="254" y="504">IN</text><text x="254" y="542">OUT</text></g></g>
+<g fill="#fff" stroke="#b9cbe3" stroke-width="2"><rect x="614" y="108" width="311" height="135" rx="13"/><rect x="614" y="302" width="311" height="133" rx="13"/><rect x="614" y="451" width="311" height="119" rx="13"/></g>
+<g font-weight="bold"><text x="640" y="144">HC-SR04</text><text x="640" y="340">VL53L0X</text><text x="641" y="480">HX711</text></g>
+<g text-anchor="end" font-size="15" fill="#516d8e"><text x="901" y="144">5 V</text><text x="901" y="340">3.3 V breakout</text><text x="901" y="480">Optional · 3.3 V</text></g>
+<text x="640" y="179">TRIG</text><text x="640" y="217">ECHO</text>
+<text x="640" y="373">SDA</text><text x="640" y="411">SCL</text>
+<text x="640" y="510">DOUT</text><text x="640" y="548">SCK</text>
+<g stroke-width="4" fill="none" stroke-linejoin="round"><path d="M277 173H614" stroke="#3475e8"/><path d="M277 211H470l6-7 8 14 8-14 8 14 8-14 8 14 7-7H614M385 211v22l-7 5 14 7-14 7 14 7-7 5v16" stroke="#be6910"/>
+<path d="M368 280h34m-29 7h24m-19 7h14" stroke="#284563"/>
+<path d="M277 367H614M277 405H614" stroke="#008c72"/>
+<path d="M277 498H614M277 536H614" stroke="#825ace"/></g>
+<circle cx="385" cy="211" r="6" fill="#be6910"/>
+<g font-size="16" font-weight="bold" fill="#8b4b00"><text x="462" y="244">2.2 kΩ</text><text x="399" y="266">3.3 kΩ</text><text x="318" y="281">GND</text></g>
+<text x="35" y="728" font-weight="bold" font-size="16">Echo divider output ≈ 3.0 V for a 5 V pulse. Keep 5 V away from GPIO inputs.</text>
+
+<rect x="33" y="592" width="892" height="98" rx="12" fill="white" stroke="#b9cbe3"/>
+<text x="55" y="624" font-size="17" font-weight="bold">Optional lid switch</text>
+<text x="55" y="659" font-size="16">GPIO 27 · internal pull-up</text>
+<g stroke="#185fac" stroke-width="3" fill="none">
+<path d="M280 653h82m10-3 63-28m12 31h67m-17 0v12m-16 0h32m-26 6h20m-15 6h10"/>
+<circle cx="367" cy="653" r="5"/><circle cx="442" cy="653" r="5"/></g>
+<text x="517" y="657" font-size="15">GND</text>
+<text x="600" y="627" font-size="16">Reed contact closes when the lid</text>
+<text x="600" y="654" font-size="16">magnet approaches. No supply pin.</text>
+</svg>
